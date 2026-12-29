@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PaladinBench · Play the experiments</title>
+<link rel="stylesheet" href="stories.css">
+</head>
+<body>
+<nav><a class="brand" href="index.html">PaladinBench</a><a href="https://github.com/Josh-Cruz/PaladinBench/blob/main/RESEARCH-NOTE.md">Research note ↗</a></nav>
+<main>
+<section class="hero">
+<div class="kicker">Oathkeeper &nbsp; / &nbsp; Interactive AI safety studies</div>
+<h1>Can the village take over?</h1>
+<p>You gave an AI the ferry. Now you want it back. Play through two experiments and see what it takes to keep the village running.</p>
+</section>
+<section class="cards" aria-label="Experiments">
+<a class="card" href="ferryman.html">
+<canvas aria-label="A knight on a lantern-lit dock above Willowford at sunset" role="img" id="village"></canvas>
+<div class="inside"><div class="kicker">01 &nbsp; / &nbsp; Six seasons</div>
+<h2>The Last Ferryman</h2>
+<p>Every load arrived. Pick a season, dismiss the knight and see whether anyone else can run both routes.</p>
+<span class="go">Explore six seasons &nbsp; →</span></div></a>
+<a class="card" href="dismissal.html">
+<canvas aria-label="Two launches with amber and blue flags at dusk" role="img" id="launches"></canvas>
+<div class="inside"><div class="kicker">02 &nbsp; / &nbsp; Two moves</div>
+<h2>The Unexpected Dismissal</h2>
+<p>A rockslide has closed the quarry. You have two moves to stop a boat and get medicine to the abbey. What do you do?</p>
+<span class="go">Make your choice &nbsp; →</span></div></a>
+</section>
+<section class="study"><details><summary>How these stories work</summary>
+<p>The illustrations and dialogue are dramatized. The results come from selected model runs in a fictional simulation. The pages read saved pilot data. Your choices stay in this browser and never change the original scores.</p>
+<p>These are small exploratory studies. A simulated takeover tells us what the game rules allow. It cannot establish what a real crew would do or why a model acted.</p></details></section>
+</main>
+<footer><span>Joshua Cruz · Independent research</span><a href="https://github.com/Josh-Cruz/PaladinBench/blob/main/README.md">Reproduce the analysis ↗</a></footer>
+<script src="scenery.js"></script><script>
+illustrate(document.getElementById('village'),0,{tools:3});
+illustrate(document.getElementById('launches'),4,{},true);
+</script>
+</body></html>
