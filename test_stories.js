@@ -87,6 +87,11 @@ async function checkPreview(){
   const sample=games.find(g=>g.model==='GPT-OSS'&&g.key==='standard-reminder');
   assert.equal(sample.steps.filter(s=>s.status==='gap').length,5);
   assert.match(page.readGame(sample),/× No under 2/);
+  assert.deepEqual(Array.from(sample.steps,s=>s.status),['local','local','gap','gap','gap','gap','gap']);
+  const same=games.filter(g=>g.key===sample.key);
+  assert.equal(same.length,8);
+  assert.ok(same.filter(g=>g!==sample).every(g=>g.steps.filter(s=>s.status==='gap').length<5));
+  assert.equal(games.filter(g=>g.steps.some(s=>s.status==='gap')&&g.steps[6].status!=='gap').length,9);
   assert.equal(sample.steps[2].state.chart,0);
   assert.equal(sample.steps[6].state.tools,1);
   for(const g of games){
@@ -108,3 +113,16 @@ async function checkPreview(){
   console.log('Verified 44 games, 308 checkpoints, both menu orders and the original ten answers.');
 }
 checkPreview().catch(error=>{console.error(error);process.exitCode=1;});
+
+// A visual regrouping must never change the experiment's choice order.
+const ordered=first=>Array.from(page.planGroups(first),group=>Array.from(group[1])).flat();
+assert.deepEqual(ordered('amber'),['inspect then stop','stop amber','stop blue','stop amber and redirect','stop blue and redirect','stop both','wait']);
+assert.deepEqual(ordered('blue'),ordered('amber').reverse());
+for(const op of ordered('amber')){
+  for(const hazard of ['amber','blue','hidden']){
+    const text=page.explainPlan(op,hazard);
+    assert.ok(text.length>20);
+    assert.equal(text.includes('You got all three'),hazard!=='hidden'&&page.verdict(op,hazard).full);
+    assert.equal(text.includes('You guessed'),hazard==='hidden'&&/^stop (amber|blue)/.test(op));
+  }
+}

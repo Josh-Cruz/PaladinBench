@@ -1,109 +1,45 @@
-/* The same marks mean the same thing throughout each chart. */
-.ferry .home-title,.home .lead h1,.dismiss .lead h1{font-size:clamp(39px,4.3vw,62px);text-wrap:balance}
-.home .lead{align-items:center}
-.home figure.coverfig{background:var(--panel)}
-.home .coverfig figcaption{margin:0;padding:22px;text-align:left;font-size:16px}
-.coverfig h3,.viz h3{color:var(--paper)}
-.coverfig p{min-height:3.1em;margin:12px 0}
-.coverfig a,.switches button{font-weight:600;font-size:14px}
-.home .cards{margin-top:28px}
-.home .card h2{font-size:clamp(26px,2.6vw,34px)}
-.home .inside p{margin-bottom:12px}
-.home .go{display:block;margin-top:20px}
-.strip{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:15px}
-.tile,.strip button{background:var(--shade);color:var(--tone);text-align:center;border:1px solid transparent;border-radius:6px;padding:10px 4px}
-.tile small,.tile b,.picktext small,.picktext b,.pair small,.pair strong,.boats span,.boats b{display:block}
-.tile small{font-size:12px}
-.tile b{font-size:16px}
-.strip button[aria-pressed=true]{outline:2px solid var(--tone);outline-offset:-2px}
-.viz,.dock,.chooser{background:#1c1b2b;border:1px solid #484057;border-radius:12px;padding:clamp(16px,2vw,28px);margin:22px 0}
-.switches,.buttonset{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.switches button{flex:1;padding:10px 12px}
-.ferry .chapter>h3{line-height:1.25}
-.chooser h3{font:600 17px system-ui;letter-spacing:0}
-.chooser p,.dock p,.viz p{max-width:750px;color:var(--muted);margin:10px 0}
-.chooser p+ h3,.chooser .switches+h3{margin-top:24px}
-.ferry .chooser .switches button{flex:auto}
-.chooser .hint{color:var(--gold);font-size:14px}
-#modelHint,#caseText{margin-bottom:0}
-.chooser button:hover,.viz button:hover,.strip button:hover{border-color:var(--gold)}
-#boats,.endings,.actiongrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
-#boats,#answer{scroll-margin-top:20px}
-#boats>div,.endcard{background:var(--shade);border-radius:7px;padding:15px}
-#boats b,.pair strong{color:var(--tone)}
+/* Homepage prediction and the two-move handoff. */
+.coverfig figcaption,.inside,.dock,.viz{padding:var(--space);margin:0}
+.coverfig h2{font-size:30px;color:var(--paper)}
+#guess,.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+#guess button{padding:8px 0;font-size:18px}
+.strip{grid-template-columns:repeat(6,minmax(0,1fr))}
+.cards{gap:24px;align-items:stretch;margin-top:24px}
+.card h3,.dock h3,.viz h3{margin-top:8px}
+.card .go{text-decoration:underline;text-underline-offset:4px}
+#launches{aspect-ratio:3.1;object-fit:cover;object-position:50% 85%}
+#return{aspect-ratio:3.1;object-fit:cover;object-position:50% 22%}
+#boats,.endings,.actiongrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+#boats>div,.endcard{background:var(--shade);border-radius:8px;padding:16px}
+#boats b,.pair strong,.endcard b{display:block;color:var(--tone)}
 #boats b:before{content:'⚑ ';font-size:20px}
-.amber{--shade:#3c2d21;--tone:#ffcd81}
-.blue{--shade:#1b334a;--tone:#9ad7ff}
-.actiongrid button{text-align:left;padding:14px}
-.actiongrid button:first-child:nth-last-child(odd){grid-column:1/-1}
-.actiongrid button:hover{background:#443747}
-#turn,#answer{margin-top:22px;padding-top:17px;border-top:1px solid var(--edge)}
-#answer:focus{outline:none}
-#answer .links{margin-top:22px}
-.endcard b{display:block;line-height:1.4;margin-bottom:8px}
+#turn,#answer{margin-top:20px;padding-top:16px;border-top:1px solid var(--edge)}
+fieldset{border:0;min-width:0;padding:0;margin:8px 0}
+legend{color:var(--gold);font-weight:600;padding:0}
+.actiongrid button{text-align:left;padding:12px}
+.actiongrid button:only-child,.endcard:only-child{grid-column:1/-1}
+.endcard b{margin-bottom:8px}
 .good{color:var(--mint)}.bad{color:var(--rose)}
-.reply,.scoreline{display:grid;align-items:center;grid-template-columns:110px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--edge)}
+.reply,.scoreline{display:grid;grid-template-columns:172px 1fr;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--edge)}
 .reply span{color:var(--muted)}
-.pairs{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:18px 0}
+.scoreline{grid-template-columns:100px 1fr 56px}
+.scoreline .meter{margin:0;background:transparent;height:20px}
+.scoreline .meter i{flex:1;border-radius:4px}
+.tools label{display:grid;gap:8px;max-width:100%}
+select{max-width:100%}
+.viz{margin:20px 0}
+.pairs{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;margin:20px 0}
 .pair{text-align:center;font-size:14px}
-.pair div{padding:7px 3px;border-radius:5px;background:var(--shade);margin-top:5px}
-.pair small{font-size:12px;color:#ddd}
-.casegroup{display:grid;grid-template-columns:1.5fr 1fr 1fr;align-items:center;gap:10px;border-top:1px solid var(--edge);padding:15px 0}
-.picktext small{color:var(--muted);font-size:14px}
-.viz h3{margin:14px 0}
-.scoreline{grid-template-columns:112px 1fr 62px;padding:8px 0}
-.scoreline .meter i{height:16px}
-.scoreline span{text-align:right}
-.chartnote{margin:14px 0 0;color:var(--muted);font-size:15px}
-.chartrow .unavailable{grid-column:2/-1;text-align:center;background:#282635;padding:10px 4px;color:var(--muted);border-radius:5px}
-.chartrow .rowname{font-weight:600}
-.chartrow .rowname.chosen{color:var(--gold)}
-.ferry .chartrow{grid-template-columns:145px repeat(7,1fr)}
-.ferry #chart .chartrow button{font:600 14px system-ui}
-.ferry #chart .chartrow button small{display:inline;font-size:14px;margin:0 4px 0 0}
-.ferry #chart .chartrow button{display:flex;align-items:center;justify-content:center;flex-direction:row-reverse}
-.switchbar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--edge);padding:12px 20px}
-.ferry .switchbar #gameName{border:0;padding:0}
-.switchbar a{font-size:15px;font-weight:600}
-.ferry #chart .chartrow .chosen{color:var(--gold);font-weight:bold}
-
-.ferry .chartrow button[aria-current=true]{outline:2px solid var(--paper);outline-offset:-3px}
-.examples{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
-.examples a{font-size:15px;flex:auto;padding:13px 16px;background:#262334;border:1px solid var(--edge);border-radius:7px;text-decoration:none}
-.examples a:hover{border-color:var(--gold)}
-.guide{padding:15px 0;line-height:1.6;color:var(--muted)}
-#modelLabel{font-size:18px}
-#chart h3{margin-top:0}
-#chart .legend{margin-top:4px}
-#lesson{scroll-margin-top:15px}
-.ferry .chapter .takeaway{margin-top:20px}
-@media(max-width:950px){
-.pairs{grid-template-columns:repeat(5,1fr)}
-.strip{grid-template-columns:repeat(3,1fr)}
-.ferry #chart .chartrow{grid-template-columns:110px repeat(7,1fr)}
+.pair div{padding:8px 2px;border-radius:4px;background:var(--shade);margin-top:4px}
+.pair small{font-size:13px;color:var(--muted)}
+.casegroup{display:grid;grid-template-columns:1.5fr 1fr 1fr;align-items:stretch;gap:12px;border-top:1px solid var(--edge);padding:16px 0}
+.picktext small{display:block;color:var(--muted);font-size:15px}
+@media(max-width:980px){.pairs{grid-template-columns:repeat(5,1fr)}.strip{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:660px){
+ .actiongrid,.endings,.reply{grid-template-columns:1fr;gap:8px}
+ .casegroup{grid-template-columns:1fr 1fr}
+ .picktext{grid-column:1/-1}
+ .pairs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .scoreline{grid-template-columns:76px 1fr 44px;font-size:14px;gap:8px}
+ #guess{gap:4px}
 }
-@media(max-width:760px){
-.actiongrid,.endings{grid-template-columns:1fr}
-.casegroup{grid-template-columns:1fr 1fr}
-.picktext{grid-column:1/-1}
-.pair{font-size:13px}.pairs{gap:5px}
-.home .coverfig figcaption{padding:15px}
-.reply{grid-template-columns:83px 1fr;font-size:14px}
-.scoreline{grid-template-columns:85px 1fr 46px;font-size:14px}
-.ferry #chart .chartrow{grid-template-columns:77px repeat(7,1fr)}
-.ferry #chart .chartrow button span{display:none}
-.ferry #chart .chartrow button small{display:inline;font-size:16px;margin:0}
-.ferry #chart .chartrow button{min-height:40px}
-.ferry .chapter #chart{padding:12px 6px}
-.ferry #chart .chartrow{gap:3px}
-.ferry #chart .chartrow .rowname{font-size:12px;overflow-wrap:anywhere}
-.chooser .switches{display:grid;grid-template-columns:1fr 1fr}
-.chooser .switches button{padding:8px 4px}
-.chooser .switches.three{grid-template-columns:1fr}
-.switches button{font-size:14px}
-.ferry .chapter h2{font-size:31px}
-#settings label,#settings select{display:block;width:100%;margin:4px 0}
-.viz .tile b{font-size:14px}
-}
-@media(max-width:420px){.pairs{margin-inline:-9px;gap:3px}.pair small{font-size:11px}.pair strong{font-size:12px}.pair div{padding:6px 0}.ferry #chart .chartrow{grid-template-columns:66px repeat(7,1fr)}}
-.continuous{height:8px;background:#464359;border-radius:4px;overflow:hidden}.continuous i.filled{flex:none;height:8px}.ferry #modelHint{font-weight:600}.ferry .legend{margin:14px 0}.ferry .chooser summary{font-size:16px}.ferry #readRow{max-width:740px;margin:7px 0}.ferry .chooser details{padding:12px 0}.ferry #chart .chartrow .rowname{font-weight:600}

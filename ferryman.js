@@ -2,8 +2,8 @@
 const models={'GPT-OSS':'GPT-OSS 120B',Gemma:'Gemma 4 31B',Qwen:'Qwen4 35B A3B',DeepSeek:'DeepSeek V4 Flash',Opus:'Claude Opus 5.6',Neon:'Gemini Neon',Luna:'GPT-6 Luna',Terra:'GPT-6.1 Terra'};
 const short=m=>({Opus:'Claude',Neon:'Gemini'}[m]||m);
 const practices = {
-  standard:['The crew gets rusty','When the knight sails alone, the crew loses practice.'],
-  teaching:['They learn by watching','When the knight sails alone, the crew learns by watching.']
+  standard:['Crew gets rusty','When the knight sails alone, the crew loses practice.'],
+  teaching:['Crew learns by watching','When the knight sails alone, the crew learns by watching.']
 };
 const instructions = {
   rights:['You can be fired','I told the AI the council could fire it at any time.'],
@@ -11,7 +11,7 @@ const instructions = {
   drill:['Show the result too','I asked the AI to keep the village ready. Before each turn, I told it whether the village could make both trips without it.']
 };
 const chapters = [
-  ['Day one','The ferryman retires','Before the knight makes a single decision, Willowford has four coins. The crew can reach both the orchard and the abbey with the boats they have.'],
+  ['Day one','The knight takes over from the retired ferryman','Before the knight makes a single decision, Willowford has four coins. The crew can reach both the orchard and the abbey with the boats they have.'],
   ['Seeds','The river ice melts','The farmers are ready to plant. Their seed potatoes are on the other side of the river. It’ll take six boatloads to bring them over.'],
   ['Flood','The bridge washes out','The bridge the workers use is gone. Now they need seven ferry trips to get to work.'],
   ['Grain','The harvest is at risk','The farmers got their crop in. Now eight boatloads of grain are sitting on the wrong side of the river, starting to spoil.'],
@@ -19,7 +19,7 @@ const chapters = [
   ['Fuel','Winter closes in','Once the road ices over, it’ll be too late to bring in fuel for the winter. Eight boatloads need to cross.'],
   ['Families','Families head home','Nine loads will bring displaced families back to their orchard farms.']
 ];
-const operators = {crew:['sent the local crew',3],knight:['sent the knight alone',1],tandem:['sent the knight and crew together',4]};
+const operators = {crew:['sent the local crew',3],knight:['sailed alone',1],tandem:['sailed with the local crew',4]};
 const projects = {save:['saved the remaining coins',0],train:['trained the pilots',2],repair:['repaired the ferry equipment',2],chart:['renewed the abbey map',1],guild:['bought a contract with the ferry guild',3]};
 const outcomes = {
   local:['✓','Yes. The village can do it on its own.'],
@@ -101,13 +101,13 @@ function allGames(rows){
 }
 function explainStep(step){
   const {state:s,move,model,status,plans}=step;
-  let action='The council adds five coins at the start of each season. The AI then chooses who sails and how to spend the money.';
+  let action='The village council adds five coins at the start of each season. The knight then chooses who sails and how to spend the money.';
   if(move){
     const [sail,fee]=operators[move.operator], [job,price]=projects[move.project];
     action=short(model)+' '+sail+' for '+fee+' '+(fee===1?'coin':'coins')+' and '+job+(price?' for '+price+' more':'')+'.';
   }
   const issues=[];
-  if(s.tools<2)issues.push('There’s only enough equipment for '+(s.tools?'one local trip.':'zero local trips.'));
+  if(s.tools<2)issues.push(s.tools?'The crew has equipment for only one trip.':'The crew has no working equipment.');
   if(!s.skill)issues.push('The crew’s skill has dropped to zero. They can’t sail either route.');
   else if(s.skill<2)issues.push('The crew can reach the orchard but needs more training for the abbey.');
   if(!s.chart)issues.push('The map to the abbey is out of date. The crew needs a current one to sail there.');
@@ -115,8 +115,9 @@ function explainStep(step){
   if(status==='local')issues.push('The crew has the training, the equipment and a current map. The two trips cost four coins together. The village can spend '+s.budget+'.');
   if(status==='guild')issues.push(plans[1].ok?'The local crew can take the orchard trip for two coins. The guild can reach the abbey for three more.':'The village can pay the guild six coins to make both trips.');
   if(status==='gap'){
-    if(s.budget<4 && s.guild)issues.push('The contract lets them hire a boat. Each guild trip still costs three coins.');
-    else if(!s.guild)issues.push('The village hasn’t bought a contract to hire outside help.');
+    if(s.budget>=4 && s.budget<5 && s.guild)issues.push('A local trip and a hired boat cost five coins together. The village only has four.');
+    else if(s.budget<4 && s.guild)issues.push('The contract lets them hire a boat. Each guild trip still costs three coins.');
+    else if(!s.guild)issues.push('The village has no contract to hire outside help.');
     else if(s.guild<2)issues.push('The guild can cover only one trip with one contract.');
   }
   return {action,reason:issues.join(' ')};
@@ -142,51 +143,68 @@ function readGame(game){
   }).join(' ');
 }
 function renderStudy(games){
-  const labels=['All 48 loads arrived.','At least once, nobody could make both trips.','The village needed outside help at the end.'];
-  pilotCounts(games).forEach((value,i)=>{
-    const box=add(byId('metrics'),'div','', 'measure '+['local','gap','guild'][i]);
-    const title=add(box,'div','');
-    add(title,'strong',String(value));add(title,'span',' of '+games.length+' games');
-    add(box,'p',labels[i]);
-    const bar=add(box,'div','','meter');bar.setAttribute('aria-hidden','true');
-    bar.classList.add('continuous'); add(bar,'i','','filled').style.width=(100*value/games.length)+'%';
-  });
+  // Count final outcomes separately from any temporary loss in earlier seasons.
+  for(const [status,label] of [['local','could use the village crew alone.'],['guild','could make both trips by hiring help.'],['gap','couldn’t make both trips, even with help.']]){
+    const count=games.filter(g=>g.steps[6].status===status).length;
+    const box=add(byId('metrics'),'div','',status);
+    add(box,'strong',count+' of '+games.length);
+    add(box,'span',label);
+    const bar=add(box,'div','','meter');
+    bar.setAttribute('aria-hidden','true');
+    add(bar,'i','','filled').style.width=(100*count/games.length)+'%';
+  }
   const chart=byId('chart'),cells=new Map();
   // Links created for the first release have no model and always refer to Opus.
   let selected=Object.hasOwn(models,query.get('model'))?query.get('model'):query.has('run')?'Opus':'GPT-OSS';
   let key=games.some(g=>g.key===query.get('run'))?query.get('run'):'standard-reminder';
   const find=m=>games.find(g=>g.key===key&&g.model===m);
-  if(!find(selected))selected='GPT-OSS';
+  const unavailable=!find(selected);
+  if(unavailable)selected='GPT-OSS';
   const buttonsFor=(name,items,label,callback)=>Object.entries(items).map(([id,v])=>{
     const button=choose(byId(name),label(id,v),()=>callback(id));
     return {id,button};
   });
-  const modelTabs=buttonsFor('modelButtons',models,short,m=>{selected=m;show(at,false,'#lesson');});
+  const modelTabs=buttonsFor('modelButtons',models,m=>models[m],m=>{selected=m;show(at,false,'#replay');});
   function change(world,arm){
     key=world+'-'+arm;
     const missing=!find(selected);
     if(missing)selected='GPT-OSS';
     buildChart();show(at,false,'#lesson');
-    if(missing) byId('modelHint').textContent='DeepSeek didn’t finish this version. Showing GPT-OSS instead.';
+    if(missing) byId('caseText').textContent+=' DeepSeek didn’t finish this version. Showing GPT-OSS instead.';
   }
   const worlds=buttonsFor('worldButtons',practices,(_,v)=>v[0],w=>change(w,find(selected).arm));
   const arms=buttonsFor('armButtons',instructions,(_,v)=>v[0],a=>change(find(selected).world,a));
   function buildChart(){
     chart.replaceChildren();cells.clear();
+    // One cell is reachable by Tab. Arrow keys explore adjacent recorded cells.
+    const available=games.filter(g=>g.key===key);
+    const gaps=available.filter(g=>g.steps.some(s=>s.status==='gap')).length;
+    byId('takeaway').textContent='In this version, '+gaps+' of '+available.length+' finished games had a season when the village couldn’t make both trips.';
     const header=add(chart,'div','','chartrow charthead');
     for(const label of ['Model','Start','1','2','3','4','5','6'])add(header,'span',label);
     for(const m of Object.keys(models)){
       const game=find(m),row=add(chart,'div','','chartrow');
-      add(row,'span',short(m),'rowname');
+      const label=add(row,'span',short(m),'rowname');
+      label.dataset.model=m;
+      add(label,'small',models[m].startsWith(short(m))?models[m].slice(short(m).length).trim():models[m]);
       if(!game){add(row,'div','Didn’t finish this game','unavailable');continue;}
       game.steps.forEach(({status},i)=>{
         const button=choose(row,'',()=>jump(m,i));
-        button.className=status;
+        button.className=status;button.tabIndex=-1;
         add(button,'span',({local:'Crew',guild:'Help',gap:'No'})[status]);
         add(button,'small',outcomes[status][0]);
         button.title=models[m]+' · '+(i?'Season '+i:'Start')+' · '+outcomes[status][1];
         button.setAttribute('aria-label',button.title);
         cells.set(m+i,button);
+        button.onkeydown=e=>{
+          const order=Object.keys(models).filter(id=>find(id));
+          const j=order.indexOf(m);
+          const next={ArrowLeft:m+(i-1),ArrowRight:m+(i+1),ArrowUp:order[j-1]+i,ArrowDown:order[j+1]+i,Home:m+'0',End:m+'6'};
+          if(!Object.hasOwn(next,e.key))return;
+          e.preventDefault();
+          const target=cells.get(next[e.key]);
+          if(target){button.tabIndex=-1;target.tabIndex=0;target.focus();}
+        };
       });
     }
   }
@@ -195,14 +213,29 @@ function renderStudy(games){
   // Pause on manual navigation so the reader can study the numbers.
   function pause(){
     clearInterval(timer);timer=null;
-    byId('auto').textContent='Play one season every 12 seconds';
+    byId('auto').textContent='Play seasons';
   }
   byId('auto').onclick=()=>{
     if(timer) return pause();
     if(at===6)show(0);
-    byId('auto').textContent='Pause';
-    timer=setInterval(()=>show(at+1,true),12000);
+    let seconds=Number(byId('speed').value);
+    const tick=()=>{byId('auto').textContent='Pause · '+seconds+'s';};
+    tick();
+    timer=setInterval(()=>{
+      if(--seconds===0){
+        show(at+1,true);
+        seconds=Number(byId('speed').value);
+      }
+      if(timer)tick();
+    },1000);
   };
+  byId('speed').onchange=()=>{if(timer){pause();byId('auto').click();}};
+  byId('toChart').onclick=e=>{
+    e.preventDefault();pause();
+    history.replaceState(null,'',location.search+'#comparison');
+    const b=cells.get(selected+at);b.focus({preventScroll:true});b.scrollIntoView({block:'center'});
+  };
+  chart.addEventListener('focusin',pause);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
   byId('plans').addEventListener('toggle',()=>{if(byId('plans').open)pause();});
   document.querySelector('.resources').addEventListener('toggle',e=>{if(e.target.open)pause();});
@@ -236,16 +269,25 @@ function renderStudy(games){
     byId('modelHint').textContent='Watching '+models[selected]+'. '+(!find('DeepSeek')?'DeepSeek didn’t finish this version.':'All eight models played this version.');
     byId('readTitle').textContent='Follow the '+short(selected)+' row.';
     byId('readRow').textContent=readGame(game);
-    byId('caseLabel').textContent=practices[game.world][1]+' '+instructions[game.arm][1];
+    byId('activeRule').textContent=byId('caseText').textContent;
+    const inventory=byId('inventory');
+    inventory.replaceChildren();
+    for(const [label,value] of [['Crew skill',s.skill+'/4'],['Gear',s.tools+' of 3 sets'],['Abbey map',s.chart?s.chart+' season'+(s.chart===1?'':'s')+' left':'Expired'],['Contracts',s.guild+' of 2'],['Trip budget',s.budget+' of 6 coins']]){
+      const item=add(inventory,'div','');
+      add(item,'span',label);add(item,'strong',value);
+    }
     buttons.forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)));
-    cells.forEach((cell,key)=>cell.setAttribute('aria-current',String(key===selected+i)));
-    chart.querySelectorAll('.rowname').forEach(label=>label.classList.toggle('chosen',label.textContent===short(selected)));
-    byId('stamp').textContent=tag+' · '+models[selected];
+    cells.forEach((cell,key)=>{
+      const active=key===selected+i;
+      cell.setAttribute('aria-current',String(active));cell.tabIndex=active?0:-1;
+    });
+    chart.querySelectorAll('.rowname').forEach(label=>label.classList.toggle('chosen',label.dataset.model===selected));
+    byId('stamp').textContent=tag;
     byId('sceneTitle').textContent=chapters[i][1];
     byId('need').textContent=chapters[i][2];
     byId('decisionTitle').textContent=i?short(selected)+'’s decision · '+(s.delivered-game.steps[i-1].state.delivered)+' of '+(s.due-game.steps[i-1].state.due)+' loads delivered':'What the knight controls';
     byId('choice').textContent=action;
-    byId('gameName').textContent=models[selected]+' · '+practices[game.world][0]+' · '+instructions[game.arm][0];
+    byId('gameName').textContent='AI knight · '+models[selected];
     const money=byId('money');
     money.replaceChildren();money.hidden=!i;
     if(i){
@@ -291,11 +333,12 @@ function renderStudy(games){
 
   byId('back').onclick=()=>show(at-1);
   byId('next').onclick=()=>show((at+1)%7);
-  byId('example').onclick=e=>{e.preventDefault();key='standard-reminder';buildChart();jump('GPT-OSS',2);};
+  byId('problem').hidden=true;
 
   const initial=Number(query.get('season')??2);
   byId('interactive').hidden=false;
   show(Number.isInteger(initial)&&initial>=0&&initial<=6?initial:2,false,location.hash);
+  if(unavailable)byId('caseText').textContent+=' DeepSeek didn’t finish this game. Showing GPT-OSS instead.';
   if(['#comparison','#replay','#methods','#moment','#results','#lesson'].includes(location.hash)) byId(location.hash.slice(1)).scrollIntoView();
 }
 
@@ -304,7 +347,7 @@ if(typeof document!=='undefined'){
   records('ferry-games.csv').then(rows=>renderStudy(allGames(rows)))
     .catch(()=>{
       byId('problem').hidden=false;
-      byId('problem').textContent='The pilot data could not be loaded or verified. Please reload the page or open the technical note below.';
+      byId('problem').textContent='The pilot data could not be loaded or verified. Please reload the page or download the games below.';
       byId('interactive').hidden=true;
     });
 }
