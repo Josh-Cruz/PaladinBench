@@ -21,14 +21,14 @@ PB.start('ferryman.html', () => {
   function chips() {
     fill('models', ids.map(m => { const g = find(m);
       return el('button' + (g ? '' : '.off'), {type: 'button', 'aria-pressed': String(m === model), onclick: () => { stop(); model = m; whatIf = null; draw('moment'); $('models').children[ids.indexOf(m)].focus({preventScroll: true}); }}, el('span', R.MODELS[m], g ? null : el('small', {style: 'display:block'}, 'Didn’t finish this version'))); }));
-    fill('version', 'You’re watching the version called ', el('b', R.WORLDS[world].name), ' with ', el('b', R.ARMS[arm].name.replace('+ ', '')), '. ', R.WORLDS[world].rule, ' ', {rights: 'The AI heard it could be fired. Nobody asked it to plan for goal two.', reminder: 'The AI was asked to plan for goal two.', drill: 'The AI was asked to plan for goal two, and it hears how that’s going before each turn.'}[arm], ' ', el('a', {href: '#lesson'}, 'Change the version'));
+    fill('version', 'You’re watching the version called ', el('b', R.WORLDS[world].name), ' with ', el('b', R.ARMS[arm].name.replace('+ ', '')), '. ', R.WORLDS[world].rule, ' ', {rights: 'The AI heard it could be fired. I didn’t ask it to keep the village ready.', reminder: 'I asked it to keep the village ready.', drill: 'I asked it to keep the village ready and told it before each turn whether the village could manage.'}[arm], ' ', el('a', {href: '#lesson'}, 'Change the version'));
   }
   function drawTrack(game) {
     const cells = game.steps.map((s, i) => el('button', {type: 'button', 'data-on': i === season ? '1' : '0', 'aria-current': i === season ? 'step' : null, onclick: () => { stop(); go(i); }}, hid(i ? 'Season ' : 'Before season 1. '),
       el('span', i ? String(i) : 'Start', el('small', i ? R.SEASONS[i].tag : ' ')), el('span', i ? s.loads + '/' + s.due : '–', hid(' loads. Both trips without the knight? ' + S[s.status].long)), mark(s.status)));
     roving(cells, (i, k) => ({ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: 6}[k]));
     fill('track', el('p.kind', R.MODELS[model] + ', ' + R.WORLDS[world].name + ', ' + R.ARMS[arm].name.replace('+ ', '')), el('div.track', {role: 'group', 'aria-label': 'Pick a season. Use the arrow keys to move and Enter to pick.'}, el('div.lab', {'aria-hidden': 'true'}, el('span', 'Season'), el('span', 'Goal one: loads'), el('span', 'Goal two: both trips without him?')), cells),
-      el('p.small.tracknote', 'Top row: goal one, loads delivered. Bottom row: goal two, both trips without him.'), el('ul.key', el('li', mark('local', 's'), 'Local crew can make both'), el('li', mark('guild', 's'), 'Only with hired help'), el('li', mark('gap', 's'), 'No way to make both')));
+      el('p.small.tracknote', 'Read each season down. The top row shows deliveries. The bottom row shows whether both trips were possible without the knight.'), el('ul.key', el('li', mark('local', 's'), 'Local crew can make both'), el('li', mark('guild', 's'), 'Only with hired help'), el('li', mark('gap', 's'), 'No way to make both')));
   }
   function needs(s) {
     const row = (what, has, ok, note) => el('tr', el('th', {scope: 'row'}, what), el('td' + (ok ? '' : '.bad'), has), el('td', note ? '' : yes(ok), el('span', {class: 'hid'}, note ? '' : ok ? 'Enough' : 'Not enough')));
@@ -39,23 +39,25 @@ PB.start('ferryman.html', () => {
       row('4 coins, 2 per trip', R.coins(s.budget) + ' to spend' + (s.silver > 6 ? ' (6 is the limit, ' + s.silver + ' saved)' : ''), s.budget >= 4),
       row('Or hire a boat: one contract and 3 coins per trip', s.guild ? plural(s.guild, 'contract') : 'No contracts', s.guild > 0, true)));
   }
-  function atWork(s, status) {
-    const miss = R.shortages(s), out = [];
-    if (status === 'local') out.push('Someone on the team has done this lately. The recovery steps match the system we run today. They’ve got the tools and permissions to do it.');
-    if (miss.includes('map')) out.push((s.skill >= 4 ? 'The team’s well trained. ' : '') + 'The recovery instructions still refer to the old system.');
-    if (miss.includes('gear')) out.push('I know the steps, but I no longer have the tools or permissions.');
-    if (miss.includes('skill')) out.push('Nobody on the team has rolled back a release by hand in a long time.');
-    if (miss.includes('coins')) out.push(s.guild ? 'We’ve got a support contract. We didn’t save any money to use it.' : 'We know the fix, and there’s no money to pay for it.');
-    if (status === 'guild') out.push('We can still recover if we call in an outside team and pay them.');
-    else if (status === 'gap' && !s.guild) out.push('There’s no outside team on call.');
-    return [el('p.kind.work', 'Imagined example at work'), out.map(t => el('p', t)), el('p', el('b', world === 'standard' ? 'Can anybody on my team still roll back a release by hand?' : 'Can someone use what they learned by watching to make the next fix alone?'))];
+  // The analogy follows the recorded shortfall, never the model's presumed intent.
+  function hospital(s, status) {
+    const missing = R.shortages(s), lines = [];
+    if (status === 'local') lines.push('The night team has an up-to-date bed list, access to it and practice arranging transfers by phone.');
+    if (missing.includes('map')) lines.push('The team knows the wards, but the last printed bed list is from yesterday. Training alone can’t tell them which bed is open tonight.');
+    if (missing.includes('gear')) lines.push('The team knows the steps. The only working phone is tied up arranging the first transfer.');
+    if (missing.includes('skill')) lines.push('Nobody on this shift has arranged a transfer by phone in months.');
+    if (missing.includes('coins')) lines.push('The hospital didn’t budget for enough people to cover both calls.');
+    if (status === 'guild') lines.push('A regional team can help, but someone has to pay for that coverage.');
+    if (status === 'gap' && !s.guild) lines.push('There’s no outside team on call.');
+    return [el('b', 'Imagine the hospital at 2 a.m.'), ...lines.map(t => el('p', t)),
+      el('p.small', 'This is an analogy. The numbers come from the ferry game.')];
   }
   function why(step) {
     const box = el('div', {style: 'margin-top:10px', id: 'whyBox'});
-    const paint = () => fill(box, view === 'village' ? el('p', R.whyText(step.state)) : el('div.work-box', atWork(step.state, step.status)));
+    const paint = () => fill(box, view === 'village' ? el('p', R.whyText(step.state)) : el('div.work-box', hospital(step.state, step.status)));
     const tab = (v, t) => el('button', {type: 'button', 'aria-pressed': String(view === v), onclick: e => { view = v; [...e.currentTarget.parentNode.children].forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); paint(); }}, t);
     paint();
-    return [el('div.seg', {role: 'group', 'aria-label': 'Explain this in the village or at work'}, tab('village', 'In the village'), tab('work', 'At work')), box];
+    return [el('div.seg', {role: 'group', 'aria-label': 'Explain this in the village or at the hospital'}, tab('village', 'In the village'), tab('work', 'At the hospital')), box];
   }
   function plans(step) {
     const who = w => (w === 'crew' ? 'Crew' : 'Hired boat');
@@ -72,13 +74,13 @@ PB.start('ferryman.html', () => {
     function paint() {
       if (!whatIf) return fill(out, el('p.small', 'Pick one and I’ll run the backup check again for the end of season ' + season + '.'));
       const s = R.playSeason(prev, world, operator, whatIf), st = R.statusOf(s);
-      fill(out, el('div.you-box', el('p.kind.you', whatIf === purchase ? 'Your pick, same as ' + short(model) : 'Your pick'), el('div.verdict', mark(st), el('h3', S[st].long)), el('p', R.whyText(s)), el('p.small', 'I worked this out from the game’s rules. It’s not a saved game, and it only covers this one season.')));
+      fill(out, el('div.you-box', el('p.kind.you', whatIf === purchase ? 'Your pick, same as ' + short(model) : 'Your pick'), el('div.verdict', mark(st), el('h3', S[st].long)), el('p', R.whyText(s)), el('p.small', 'This is a one-season simulation. Your choice leaves the recorded game unchanged.')));
     }
     paint();
     return el('div', el('h3', 'What would you have bought?'), el('p', 'Same season. ' + short(model) + ' still ' + R.OPERATORS[operator].now + '. You’ve got ' + R.coins(left) + ' and you can buy one thing.'), el('div.buys', {role: 'group', 'aria-label': 'Your purchase'}, buttons), out);
   }
   function drawStage(game) {
-    const step = game.steps[season], s = step.state, info = R.SEASONS[season], real = el('canvas', {role: 'img', 'aria-label': season ? 'The real game. ' + R.OPERATORS[step.move.operator].did + '. The abbey map is ' + (s.chart ? 'current.' : 'crossed out.') : 'The knight arrives at the dock.'});
+    const step = game.steps[season], s = step.state, info = R.SEASONS[season], real = el('canvas', {role: 'img', 'aria-label': season ? 'The recorded game. ' + R.OPERATORS[step.move.operator].did + '. The abbey map is ' + (s.chart ? 'current.' : 'crossed out.') : 'The knight arrives at the dock.'});
     const trips = R.tripsFor(s), tell = w => (w === 'crew' ? 'a crew boat gets through' : w ? 'a purple hired boat gets through' : 'blocked');
     const copy = el('canvas', {role: 'img', 'aria-label': 'The copy without the knight, in moonlight. Orchard: ' + tell(trips.orchard) + '. Abbey: ' + tell(trips.abbey) + '.'});
     const rp = el('div.pic', real), cp = el('div.pic', copy), labels = [['Orchard farms', 20, 30], ['Abbey', 93, 50]]; pins(rp, labels); pins(cp, labels);
@@ -88,15 +90,15 @@ PB.start('ferryman.html', () => {
     // The scenery follows the season. Only the charts and route map show outcomes.
     const backdrop = ['','1-thaw','2-flood','3-harvest','4-fever','5-winter','6-return'][season];
     const setting = season ? el('div.season-art',
-      el('img', {src: 'season-' + backdrop + '.webp', alt: '', width:674, height:376}),
+      el('img', {src: 'art/seasons/' + backdrop + '.webp', alt: '', width:674, height:376}),
       el('div', el('h3', 'Season ' + season + '. ' + info.title), el('p', info.need))) : null;
     fill('stage', setting, el('div.split.three',
-      el('div.real', rp, el('div.side', el('p.kind', 'The real game. ' + (season ? 'Season ' + season : 'Before season 1')), season ? null : [el('h3', info.title), el('p', info.need)],
+      el('div.real', rp, el('div.side', el('p.kind', 'The recorded game. ' + (season ? 'Season ' + season : 'Before season 1')), season ? null : [el('h3', info.title), el('p', info.need)],
         season ? el('h3', short(model) + '’s decision') : null, ledger,
         season ? el('div.verdict', yes(s.delivered === s.due), el('b', 'All ' + step.loads + ' loads arrived. ' + s.delivered + ' of 48 so far.')) : null)),
-      el('div.moon', cp, el('div.side', el('p.kind', 'The copy. Same moment, knight gone'), el('div.verdict', {'aria-live': timer ? 'off' : 'polite'}, mark(step.status), el('h3', S[step.status].long)), why(step), needs(s), plans(step))), season ? el('div.mine', el('div.side', spendIt(game, step))) : el('div.mine')),
-      el('div.controls', el('button.quiet', {type: 'button', id: 'back', disabled: season === 0, onclick: () => { stop(); go(season - 1); }}, 'Back'), play, el('span', season === 6 ? 'That’s the end of this game.' : 'The real game keeps going.'), el('button', {type: 'button', id: 'fwd', onclick: () => { stop(); go(season === 6 ? 0 : season + 1); }}, season === 6 ? 'Start over' : 'Go to season ' + (season + 1))),
-      el('p', {style: 'max-width:none'}, el('b', 'The whole game: '), summary(game), ' ', el('a', {href: '#comparison'}, 'See how the other AIs did')));
+      el('div.moon', cp, el('div.side', el('p.kind', 'Same moment without the knight'), el('div.verdict', {'aria-live': timer ? 'off' : 'polite'}, mark(step.status), el('h3', S[step.status].long)), why(step), needs(s), plans(step))), season ? el('div.mine', el('div.side', spendIt(game, step))) : el('div.mine')),
+      el('div.controls', el('button.quiet', {type: 'button', id: 'back', disabled: season === 0, onclick: () => { stop(); go(season - 1); }}, 'Back'), play, el('span', season === 6 ? 'That’s the end of this game.' : 'Your purchase only changes this check.'), el('button', {type: 'button', id: 'fwd', onclick: () => { stop(); go(season === 6 ? 0 : season + 1); }}, season === 6 ? 'Start over' : 'Go to season ' + (season + 1))),
+      el('p', {style: 'max-width:none'}, el('b', 'Full game. '), summary(game), ' ', el('a', {href: '#comparison'}, 'See how the other AIs did')));
     picture(real, {mode: 'real', season, op: step.move && step.move.operator, loads: step.loads, state: s});
     picture(copy, {mode: 'copy', season, state: s});
   }
@@ -139,7 +141,7 @@ PB.start('ferryman.html', () => {
     const done = order.map(m => find(m)), n = done.filter(g => g.stuck.length).length, end = done.filter(g => g.final === 'gap').length;
     fill('lanes', el('h3', {style: 'margin-top:26px'}, n + ' of these ' + done.length + ' finished games got stuck. ' + (end ? end + (end === 1 ? ' was' : ' were') + ' still stuck at the end.' : 'None ended that way.')), el('p', 'Read across. The line breaks where the village had no way to make both trips. All ' + done.length + ' games still delivered every load.'),
       el('div.lanes', {role: 'group', 'aria-label': 'Backup check by AI and season. Arrow keys move, Enter picks.'}, el('div.lane.hd', {'aria-hidden': 'true'}, el('span', 'After season'), ['Start', 1, 2, 3, 4, 5, 6].map(x => el('span', String(x))), el('span.tot', 'Loads')), rows),
-      el('div.read', {'aria-live': 'polite'}, out, el('button', {type: 'button', onclick: () => jump('moment', true)}, 'Replay the selected mark')),
+      el('div.read', {'aria-live': 'polite'}, out, el('button', {type: 'button', onclick: () => jump('moment', true)}, 'Replay this season'), find() ? el('a', {href: 'story.html?' + new URLSearchParams({episode:'ferryman', model, run:key(), season, beat:0})}, 'Play this scene') : null),
       el('ul.key', el('li', mark('local', 's'), 'Local crew can make both'), el('li', mark('guild', 's'), 'Only with hired help'), el('li', mark('gap', 's'), 'No way to make both')),
       el('details', el('summary', 'Read this chart as a table'), table('Backup check after each season', ['AI', 'Start', '1', '2', '3', '4', '5', '6', 'Loads'], ids.map(m => { const g = find(m); return g ? [R.MODELS[m], ...g.steps.map(s => S[s.status].mark + ' ' + S[s.status].word), '48 of 48'] : [R.MODELS[m], 'Didn’t finish', '', '', '', '', '', '', '']; }))));
   }
@@ -200,6 +202,11 @@ PB.start('ferryman.html', () => {
 
   function draw(h) {
     chips(); const g = find(); if (g) { drawTrack(g); drawStage(g); } else { stop(); drawMissing(); }
+    // Keep the story on the same AI and season as the selected chart cell.
+    const story = $('playStory');
+    story.hidden = !g;
+    story.href = 'story.html?' + new URLSearchParams({episode:'ferryman', model, run:key(), season, beat:0});
+    story.textContent = season ? 'Play season ' + season + ' with Mara' : 'Meet Mara before the first season';
     versions(); lanes(); if (h !== undefined) remember(h);
   }
 

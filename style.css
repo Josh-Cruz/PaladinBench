@@ -1,11 +1,11 @@
 /* Hallmark · v2.0.0 · theme: PaladinBench · genre: playful · scope: app · hero: illustrated editorial · signature: one crossing by day and night */
-/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V3 · weakest: V, repeat scenes compete with the question. Lead with the split river and reveal the maps on demand. */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V3 · weakest: V, repeat scenes compete with the question. Lead with the nurse and reveal the maps on demand. */
 /* Hallmark · waive 24b · inherited pixel grid · the compact ferry table fits seven checkpoints at narrow widths with these gaps */
 /* PaladinBench. Daylight is the real game. Moonlight is the copy without the knight.
    Lamp yellow is always something you did or can do. Dashed graph paper is an imagined example. */
-@font-face{font-family:Grenze;src:url(font-grenze-600.woff2) format("woff2");font-weight:600;font-display:swap}
-@font-face{font-family:Jacquard;src:url(font-jacquard-24.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Atkinson;src:url(font-atkinson-next.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Grenze;src:url(fonts/grenze-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Jacquard;src:url(fonts/jacquard-24.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-next.woff2) format("woff2");font-weight:200 800;font-display:swap}
 :root{
  color-scheme:light;--brand:Jacquard,var(--display);
  --fog:#dfe9ea;--paper:#f7faf9;--ink:#16213d;--soft:#46526e;--line:#b4c3c9;--river:#1c5580;
@@ -112,24 +112,42 @@ select{min-height:44px;padding:8px 12px;background:var(--paper);border:2px solid
 .pin{position:absolute;transform:translate(-50%,0);background:var(--ink);color:var(--tone-1);font-size:14px;line-height:1;padding:5px 7px;white-space:nowrap}
 
 /* Homepage. */
-.pic img,.panorama,.season-art img{width:100%;height:auto;display:block}
-.hero h1{max-width:38ch;margin-bottom:.45em;font-size:clamp(33px,3.7vw,50px)}
+/* The question starts at work. Follow it into the game. */
+.opening{background:var(--ink);color:var(--paper);padding-block:clamp(24px,4vw,64px)}
+.leadstory,.reason{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;gap:clamp(24px,4vw,64px)}
+.leadstory h1{font-size:clamp(40px,4.9vw,68px);line-height:1.02}
+.leadstory p{font-size:clamp(18px,1.5vw,21px);line-height:1.45;margin-block:20px}
+.leadstory figure,.bridge{margin:0}
+.leadstory img,.bridge img,.panorama,.pic img,.season-art img{width:100%;height:auto;display:block}
+.leadstory figcaption,.bridge figcaption{font-size:16px;line-height:1.4;margin-top:12px}
+.leadstory figcaption{color:var(--moon-soft)}
+.leadstory .row{gap:16px 24px}
+.leadstory a:not(.button){color:var(--paper);font-size:17px}
+.opening :focus-visible{outline-color:var(--lamp)}
+.opening .button:focus-visible{outline-color:var(--paper)}
+.reason{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px clamp(24px,6vw,88px)}
+.reason h2{grid-column:1/-1}
+.bridge figcaption{color:var(--soft)}
 .chapter{padding-block:36px}
 .chapter .lead{max-width:72ch}
 .chapter .panorama{margin:24px 0}
 .chapter p:not(.lead){max-width:72ch}
-.hero{padding-bottom:0;padding-top:clamp(24px,3vw,44px)}
+.hero{padding-bottom:0}
 .hero .lead{max-width:72ch;margin-bottom:28px}
 .hero .split{width:var(--wide);margin:auto}
 .hero h3{font-size:clamp(26px,2.4vw,32px)}
 .hero .pic:has(canvas:not([hidden])){background:var(--moon);color:var(--paper)}
-.hero .split{margin-bottom:0}
+.hero+section[hidden]~#matters{margin-top:48px}
 .analogy,.destinations{font-weight:600}
 .season-art{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:center;gap:var(--gap);margin:24px 0}
 .season-art h3{font-size:clamp(26px,3vw,38px)}
 .season-art p{margin-bottom:0;max-width:48ch}
 .hero .moon .small,.moon .work-box .small{color:inherit}
 @media(max-width:800px){
+ .leadstory,.reason{grid-template-columns:minmax(0,1fr)}
+ .leadstory p{margin-block:16px}
+ .leadstory figure{max-width:580px}
+ .leadstory .row{gap:12px 16px}
  .season-art{grid-template-columns:minmax(0,1fr)}
  .top nav{align-items:center}
  .chapter{padding-block:28px}
@@ -440,3 +458,15 @@ footer a{color:var(--tone-1)}footer :focus-visible{outline-color:var(--tone-2)}
 
 .cast-lines button.link{color:var(--paper)}
 .cast-lines button.link:disabled{color:var(--moon-soft);text-decoration:none}
+
+/* Keep the question, the demonstration and the numbers in reading order. */
+.premise{margin-top:clamp(26px,4vw,54px);border-top:1px solid var(--moon-line);padding-top:16px;max-width:68ch}
+.premise strong{color:var(--lamp)}
+.premise a:not(.button){color:var(--paper)}
+.study-question{font-weight:650;text-wrap:balance}
+.study-notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);margin-block:32px}
+.study-notes>div{border-top:2px solid var(--river);padding-top:14px}
+.study-notes h2{font-size:clamp(30px,2.6vw,40px)}
+.study-notes p{font-size:18px;margin-bottom:0}
+@media(max-width:880px){.study-notes{grid-template-columns:1fr;gap:24px}.study-notes p{margin-top:10px}}
+.leadstory figure .row{margin-top:20px}

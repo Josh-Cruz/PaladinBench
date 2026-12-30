@@ -1,0 +1,21 @@
+{
+  "name": "paladinbench-story",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "node ../test_stories.js && node ../test_story_engine.mjs && python3 -B -m unittest -q"
+  },
+  "dependencies": {
+    "@drincs/pixi-vn": "1.10.5",
+    "animejs": "5.1.0",
+    "pixi.js": "8.17.0"
+  },
+  "devDependencies": {
+    "typescript": "5.8.2",
+    "vite": "6.2.5"
+  }
+}

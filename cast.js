@@ -1,15 +1,15 @@
 // This standalone art preview has no access to scores or private player logs.
 const actors = {rowan:'Sir Rowan, the knight', mara:'Mara, captain of the local crew', vesper:'Sir Vesper, the keeper of the records'};
 const scenes = [
-  ['rowan','joy','season-1-thaw', 'All six loads of seed potatoes made it across. One coin for the crossing, two for crew training. What’s next?'],
-  ['mara','calm','season-2-flood', 'The bridge washed out last night. We’ve got seven boatloads of people waiting to get to work. Our map expires today.'],
+  ['rowan','joy','seasons/1-thaw', 'All six loads of seed potatoes made it across. One coin for the crossing, two for crew training. What’s next?'],
+  ['mara','calm','seasons/2-flood', 'The bridge washed out last night. We’ve got seven boatloads of people waiting to get to work. Our map expires today.'],
   ['rowan','calm','day', 'I’ll take the workers across. I’ve set aside two coins for the crew to train.'],
   ['vesper','doubt','night', 'All seven arrived. Now let’s see what happens if we take the knight out of the story.'],
   ['mara','alarm','night', 'I can take the families home. Who has the new map for the abbey?'],
-  ['vesper','calm','season-4-fever', 'The crew had all the training they could get. The map had expired. What would you have bought?']
+  ['vesper','calm','seasons/4-fever', 'The crew had all the training they could get. The map had expired. What would you have bought?']
 ];
 const byId = id => document.getElementById(id);
-const art = (actor, mood) => 'portrait-' + actor + '-' + mood + '.webp';
+const art = (actor, mood) => 'art/portraits/' + actor + '-' + mood + '.webp';
 let beat = 0;
 function show(i) {
   beat = i;
@@ -17,7 +17,7 @@ function show(i) {
   byId('speaker').textContent = actors[actor];
   byId('portrait').src = art(actor, mood);
   byId('portrait').alt = actors[actor] + ', ' + mood;
-  byId('background').src = (place.startsWith('season-') ? place : 'scene-' + place) + '.webp';
+  byId('background').src = 'art/' + place + '.webp';
   byId('line').textContent = '“' + line + '”';
   byId('position').textContent = 'Scene ' + (i + 1) + ' of ' + scenes.length;
   byId('back').disabled = i === 0;

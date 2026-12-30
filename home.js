@@ -18,8 +18,8 @@ PB.start('index.html', () => {
       showMaps(false);
       $('answer').hidden = $('typical').hidden = $('said').hidden = true; $('skipRow').hidden = false;
       fill('guess', [0, 1, 2, 3, 4, 5, 6].map(n => el('button', {type: 'button', 'aria-label': n + (n === 1 ? ' season' : ' seasons'), onclick: () => reveal(n)}, String(n))));
-      $('realKind').textContent = 'The real game';
-      $('copyKind').textContent = 'A copy of the game, with the knight gone';
+      $('realKind').textContent = 'What I did';
+      $('copyKind').textContent = 'How I checked';
       if (focus) $('guess').firstChild.focus();
     }
     function reveal(n) {
@@ -27,7 +27,7 @@ PB.start('index.html', () => {
       fill('guess', [0, 1, 2, 3, 4, 5, 6].map(i => el('div' + (i === n ? '.mine' : '') + (i === answer ? '.truth' : ''), String(i),
         el('small', i === n && i === answer ? 'You and the game' : i === n ? 'You' : i === answer ? 'The game' : ''))));
       fill('said', el('b', n == null ? 'Only after season 1. ' : n === answer ? 'You got it. Only after season 1. ' : 'Only after season 1. You guessed ' + n + '. '),
-        'In the other five seasons, the village couldn’t make both trips. ', el('a', {href: '#answer'}, 'See what went wrong each season'));
+        'In the other five checks, the village couldn’t make both trips without him. The knight delivered every load in the game. ', el('a', {href: '#answer'}, 'See what went wrong each season'));
       showMaps(true);
       picture($('real'), {mode: 'real', season: 2, op: six[1].move.operator, loads: six[1].loads, state: six[1].state});
       picture($('copy'), {mode: 'copy', season: 2, state: six[1].state});

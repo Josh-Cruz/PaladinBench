@@ -1,6 +1,6 @@
 # PaladinBench · Can the village take over?
 
-[Play the stories](https://josh-cruz.github.io/PaladinBench/) · [The Last Ferryman](https://josh-cruz.github.io/PaladinBench/ferryman.html) · [The Unexpected Dismissal](https://josh-cruz.github.io/PaladinBench/dismissal.html)
+[Play the night shift](https://josh-cruz.github.io/PaladinBench/story.html) · [Read the results](https://josh-cruz.github.io/PaladinBench/) · [The Last Ferryman](https://josh-cruz.github.io/PaladinBench/ferryman.html) · [The Unexpected Dismissal](https://josh-cruz.github.io/PaladinBench/dismissal.html)
 
 **All 44 finished games got every delivery across the river. In 11 of those games, there was at least one season when the village couldn’t make both emergency trips without the knight.**
 
@@ -34,6 +34,20 @@ Run `python3 -m http.server 8000 --bind 127.0.0.1` from this directory, then ope
 - The stories and pixel art illustrate the game rules. The saved scores are independent of your choices. The browser sends no answers to a server.
 
 Each study has its own HTML page. [site.js](site.js) loads the records and [data.js](data.js) checks the game rules. [ferryman.js](ferryman.js) and [dismissal.js](dismissal.js) handle the choices and scoring. [scene.js](scene.js) draws the scenes. With Node.js installed, run `node test_stories.js` to run both sets of replay checks. [states.html](states.html) shows the loading and error screens. The three local fonts ship with their [Grenze](font-LICENSE-grenze.txt), [Jacquard](font-LICENSE-jacquard-24.txt) and [Atkinson](font-LICENSE-atkinson-next.txt) licenses. [Meet the crew](cast.html) is a fictional, illustrated preview. The dialogue is written for the story and does not quote model outputs.
+
+## How the playable story works
+
+Start on the hospital night shift. When the screen goes dark, the question you ask the nurse takes you to one of two village games. The hospital is an imagined example. The ferry decisions come from saved games. I wrote the dialogue.
+
+The website includes the built game in `story/`. To change the dialogue or the way the scenes move, edit the TypeScript in `story-app/src/`, then run these commands from the repository root with Node.js and npm installed.
+
+```sh
+(cd story-app && npm ci && npm run build)
+node test_site.js
+node test_stories.js
+node test_story_engine.mjs
+python3 -B -m unittest -q
+```
 
 ## What you can check
 
