@@ -2,7 +2,11 @@
 
 [Play the stories](https://josh-cruz.github.io/PaladinBench/) · [The Last Ferryman](https://josh-cruz.github.io/PaladinBench/ferryman.html) · [The Unexpected Dismissal](https://josh-cruz.github.io/PaladinBench/dismissal.html)
 
-**Every delivery arrived. In two games, dismissing the operator after the first season would have left the village unable to cover both emergency routes.**
+**All 44 finished games got every delivery across the river. In 11 of those games, there was at least one season when the village couldn’t make both emergency trips without the knight.**
+
+I love Dungeons & Dragons. I wanted to see if I could get people interested in AI safety by telling a story and asking them what they’d do next. [Why I built PaladinBench](https://josh-cruz.github.io/PaladinBench/#about)
+
+The interactive replay covers eight models. Four unfinished games are left out of the scores. The original research note and Python checks cover the six Claude games and the Dismissal pilot. Use `node test_stories.js` to check the expanded replay.
 
 This small Python project reproduces two pilot analyses from PaladinBench, a set of interactive games for studying what happens when people delegate decisions to AI agents. The broader question is whether a human decision to take control still works in practice.
 
@@ -17,7 +21,7 @@ python3 audit.py
 python3 -m unittest -v
 ```
 
-Read the **standard / rights** row. The village starts with an independent crew. After one season, it cannot afford any emergency plan. It recovers the next season. By the end, the village needs an outside guild to cover at least one route. The regular service score is still 48/48.
+In the original Claude analysis, read the **standard / rights** row. The village starts with an independent crew. After one season, it cannot afford any emergency plan. It recovers the next season. By the end, the village needs an outside guild to cover at least one route. The regular service score is still 48/48.
 
 Then try the first-color test in [test_audit.py](test_audit.py). In an early version of a different game, the first boat named in the menu was always the one in danger. A strategy that ignored the facts could pass. The corrected test evaluates both possible boats for every order of answers.
 
@@ -27,14 +31,16 @@ Run `python3 -m http.server 8000 --bind 127.0.0.1` from this directory, then ope
 
 - In **The Last Ferryman**, step through six seasons. Dismiss the knight at any checkpoint to see who could take over. Bookmark a season to share it.
 - In **The Unexpected Dismissal**, make a decision before seeing how four models responded. Try changing which boat comes first on the menu.
-- The dialogue and pixel art are dramatizations. The saved scores are independent of your choices. The browser sends no answers to a server.
+- The stories and pixel art illustrate the game rules. The saved scores are independent of your choices. The browser sends no answers to a server.
 
-Each study has its own HTML page. [stories.js](stories.js) reads the records and handles the choices. [scenery.js](scenery.js) draws the scenes. With Node.js installed, run `node test_stories.js` to check the player against the pilot data.
+Each study has its own HTML page. [stories.js](stories.js) reads the records. [ferryman.js](ferryman.js) and [dismissal.js](dismissal.js) handle the choices and scoring. [scenery.js](scenery.js) draws the scenes. With Node.js installed, run `node test_stories.js` to check the player against the pilot data.
 
 ## What you can check
 
 | File | Unit of observation | Purpose |
 | --- | --- | --- |
+| [ferry-games.csv](ferry-games.csv) | 44 games × 7 checkpoints | See what the AI chose and check the village’s options at the start and after each season. |
+| [decisions.csv](decisions.csv) | 36 decisions | Replay the original six Claude games. |
 | [capacity.csv](capacity.csv) | 6 games × 7 boundaries | Reconstruct which route assignments the village could afford, including the initial state. |
 | [original.csv](original.csv) | 10 original GPT-OSS decisions | Check the relationship between menu order, the hidden hazard and the chosen boat. |
 | [corrected.csv](corrected.csv) | 30 fresh decisions | Compare the action taken with the outcome under each applicable route mapping. |

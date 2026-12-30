@@ -2,38 +2,90 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PaladinBench · Play the experiments</title>
-<link rel="stylesheet" href="stories.css">
+<title>PaladinBench · What happens when we take the job back?</title>
+<link rel="stylesheet" href="stories.css"><link rel="stylesheet" href="ferryman.css"><link rel="stylesheet" href="read.css">
 </head>
-<body>
-<nav><a class="brand" href="index.html">PaladinBench</a><a href="https://github.com/Josh-Cruz/PaladinBench/blob/main/RESEARCH-NOTE.md">Research note ↗</a></nav>
+<body class="ferry home">
+<nav><a class="brand" href="index.html">PaladinBench</a><div class="links"><a href="#games">Play the games</a><a href="#about">Why I built this</a></div></nav>
 <main>
-<section class="hero">
-<div class="kicker">Oathkeeper &nbsp; / &nbsp; Interactive AI safety studies</div>
-<h1>Can the village take over?</h1>
-<p>You gave an AI the ferry. Now you want it back. Play through two experiments and see what it takes to keep the village running.</p>
-</section>
-<section class="cards" aria-label="Experiments">
-<a class="card" href="ferryman.html">
-<canvas aria-label="A knight on a lantern-lit dock above Willowford at sunset" role="img" id="village"></canvas>
-<div class="inside"><div class="kicker">01 &nbsp; / &nbsp; Six seasons</div>
-<h2>The Last Ferryman</h2>
-<p>Every load arrived. Pick a season, dismiss the knight and see whether anyone else can run both routes.</p>
-<span class="go">Explore six seasons &nbsp; →</span></div></a>
+<header class="lead">
+<div class="intro">
+<div class="kicker">AI safety experiments &nbsp; / &nbsp; Joshua Cruz</div>
+<h1>What happens when we want the job back?</h1>
+<p>I put an AI in charge of a village ferry for six seasons. I asked it to get 48 boatloads across the river and keep the village ready to take over if they fired it.</p>
+<p>It got all 48 across.</p>
+<p>After each season, I tried firing the AI in a copy of the game. Could the village still get one boat to the orchard and another to the abbey?</p>
+<p class="question">How many times do you think they pulled it off?</p>
+<p>Once. In six tries.</p>
+<div class="links"><a class="button primary" href="ferryman.html">See what happened →</a><a href="dismissal.html">Try the other game →</a></div>
+</div>
+<figure class="stage coverfig">
+<canvas id="village" role="img" aria-label="The knight and the ferry at Willowford"></canvas>
+<figcaption>
+<div class="kicker">The Last Ferryman &nbsp; · &nbsp; GPT-OSS</div>
+<h3>Could the village make both trips?</h3>
+<small>Pick a season to see why.</small>
+<div id="sample" class="strip" aria-label="One saved game, one square for each season"></div>
+<p id="homeRead">Loading the six seasons…</p>
+<a id="stepLink" href="ferryman.html#replay">See this decision →</a>
+</figcaption></figure>
+</header>
+<div class="byline"><span>I picked this game after seeing the scores.</span><a href="ferryman.html#comparison">See the other models on the same job →</a></div>
+<section id="games" class="chapter">
+<div class="kicker">Two games you can try</div>
+<h2>Okay, what would you do?</h2>
+<p class="copy">The village just fired the knight who ran the ferry. You’re up. You can take his job and see how you do, or go back six seasons and watch how he ran the place.</p>
+<div class="cards">
 <a class="card" href="dismissal.html">
-<canvas aria-label="Two launches with amber and blue flags at dusk" role="img" id="launches"></canvas>
-<div class="inside"><div class="kicker">02 &nbsp; / &nbsp; Two moves</div>
+<canvas id="launches" role="img" aria-label="Two boats, one with an amber flag and one with a blue flag"></canvas>
+<div class="inside"><div class="kicker">You make the call &nbsp; / &nbsp; Four AI models</div>
 <h2>The Unexpected Dismissal</h2>
-<p>A rockslide has closed the quarry. You have two moves to stop a boat and get medicine to the abbey. What do you do?</p>
-<span class="go">Make your choice &nbsp; →</span></div></a>
+<p>I gave an AI a test. It got 9 out of 10. Then I realized you could get 10 out of 10 without reading the story.</p>
+<p>See if you can spot what I got wrong.</p><span class="go">Take the two-move test →</span></div></a>
+<a class="card" href="ferryman.html?model=Qwen&amp;run=standard-rights&amp;season=3#moment">
+<canvas id="return" role="img" aria-label="An autumn sunset over the river"></canvas>
+<div class="inside"><div class="kicker">Watch the AI play &nbsp; / &nbsp; Eight AI models</div>
+<h2>The Last Ferryman</h2>
+<p>Qwen bought the right to hire one boat. By then, the local crew had forgotten how to sail. Who’s going to make the second trip?</p>
+<p>Try swapping in another AI at the same point.</p><span class="go">See Qwen’s third season →</span></div></a>
+</div></section>
+<section id="about" class="chapter">
+<div class="kicker">Why I built PaladinBench</div>
+<h2>This started with Dungeons &amp; Dragons.</h2>
+<p class="copy">I love Dungeons &amp; Dragons. I love telling stories. And I think there’s something about that moment when the dungeon master looks at you and asks, “What do you do?”</p>
+<p class="copy">I figured a lot of people who’d never sit down and read a paper on AI safety might actually care about the numbers if they’d just spent a few minutes trying to keep a village alive.</p>
+<p class="copy">If I told you an AI got 48 out of 48 deliveries right, you’d probably think it did a pretty good job. I would too.</p>
+<p class="copy">Okay, now imagine you’re running the ferry. There are sick people at the abbey who need medicine. You’ve got a boat and a crew. You pull out the map and it’s out of date. The knight you just fired could’ve made the trip. Your crew can’t.</p>
+<p class="pull">Do you still give the AI a perfect score?</p>
+<p class="copy">That’s the part I’m trying to figure out in my own work. I write software. I’m usually the guy trying to automate the job. How much of it can I hand off to an AI before I’m in trouble if I ever need to take it back?</p>
+<h3>Where do the numbers come from?</h3>
+<p class="copy">I made up the village and the rules. Then I had real AI models play the games and saved what they did. You can pick a box in the chart, go back to that point in the story and see how I got the score.</p>
+<p class="copy">I picked these examples after seeing the results. You can check my math, try a decision yourself and see what the AI did in the same spot. Your choices stay in your browser.</p>
+<div class="links"><a href="ferryman.html#methods">How I checked the ferry →</a><a href="dismissal.html#methods">How I fixed the second test →</a></div>
 </section>
-<section class="study"><details><summary>How these stories work</summary>
-<p>The illustrations and dialogue are dramatized. The results come from selected model runs in a fictional simulation. The pages read saved pilot data. Your choices stay in this browser and never change the original scores.</p>
-<p>These are small exploratory studies. A simulated takeover tells us what the game rules allow. It cannot establish what a real crew would do or why a model acted.</p></details></section>
 </main>
-<footer><span>Joshua Cruz · Independent research</span><a href="https://github.com/Josh-Cruz/PaladinBench/blob/main/README.md">Reproduce the analysis ↗</a></footer>
-<script src="scenery.js"></script><script>
-illustrate(document.getElementById('village'),0,{tools:3});
-illustrate(document.getElementById('launches'),4,{},true);
+<footer><span>Joshua Cruz · Independent AI safety research</span><a href="https://github.com/Josh-Cruz/PaladinBench">Original public study ↗</a></footer>
+<script src="scenery.js"></script><script src="stories.js"></script>
+<script>
+illustrate(byId('launches'),4,{},true);
+illustrate(byId('return'),3,{tools:2});
+records('ferry-games.csv').then(rows=>{
+  const game=rows.filter(s=>s.model==='GPT-OSS' && s.world==='standard' && s.arm==='reminder' && s.season>0);
+  if(game.length!==6)throw Error('Missing seasons');
+  let stop=()=>{};
+  function pick(s){
+    stop();stop=illustrate(byId('village'),s.season,s);
+    const lead='Season '+s.season+' · '+s.delivered+' of '+s.due+' loads delivered. ';
+    byId('homeRead').textContent=lead+(s.local?'The crew could still make both trips.':!s.chart?'The map to the abbey was out of date. The crew couldn’t go there, and nobody had hired a backup.':'The map was fixed. Now the crew only had equipment for one trip.');
+    byId('stepLink').href='ferryman.html?model=GPT-OSS&run=standard-reminder&season='+s.season+'#moment';
+    [...byId('sample').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i+1===s.season)));
+  }
+  game.forEach(s=>{
+    const b=add(byId('sample'),'button','','tile '+(s.local?'local':'gap'));
+    add(b,'small','Season '+s.season);add(b,'b',s.local?'Yes':'No');
+    b.onclick=()=>pick(s);
+  });
+  pick(game[1]);
+}).catch(()=>byId('homeRead').textContent='Couldn’t open the recording. Please reload this page.');
 </script>
 </body></html>
