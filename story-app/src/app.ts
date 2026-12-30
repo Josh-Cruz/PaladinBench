@@ -969,12 +969,13 @@ export class StoryApp {
                   this.answer({ pick: opt.id, beat: turn === 'coins' ? 2 : this.beats.length - 1 });
                 }
               },
-              h('strong', {}, orders[opt.id][0]), h('small', {}, orders[opt.id][1]),
+              h('strong', {}, orders[opt.id][0]),
               h(
                 'small',
                 {},
                 `${this.rules.coins(opt.cost)}${!opt.affordable ? ' · Not enough coins' : opt.selected ? ' · Your pick' : ''}`
-              )
+              ),
+              h('small', {}, orders[opt.id][1])
             )
           )
         )

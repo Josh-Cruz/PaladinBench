@@ -469,7 +469,8 @@ export class PixiVNStage {
       for (const [slot, sp] of this.actorSprites.entries()) {
         const key = this.currentActorKey.get(slot);
         const speaking = key ? key.endsWith('|1') : true;
-        sp.y = (below ? STAGE_H : STAGE_H * 0.75) + 6; // Hide transparent padding at the base of the portrait.
+        const isVesper = Boolean(key && key.includes('/vesper-'));
+        sp.y = (below ? STAGE_H : STAGE_H * 0.75) + (isVesper ? 20 : 6); // Hide transparent padding at the base of the portrait.
         const texH = sp.texture?.height || 512;
         const targetH = below ? (speaking ? 540 : 500) : (speaking ? 465 : 430);
         sp.scale.set(targetH / texH);
@@ -487,7 +488,8 @@ export class PixiVNStage {
     sprite.x = SLOT_X[actor.slot];
     // Flush to bottom when dialogue sits below stage (mobile / large text);
     // raised to 0.75 above the overlaid ADV box on desktop.
-    sprite.y = (below ? STAGE_H : STAGE_H * 0.75) + 6; // Hide transparent padding at the base of the portrait.
+    const bleed = actor.id === 'vesper' ? 20 : 6;
+    sprite.y = (below ? STAGE_H : STAGE_H * 0.75) + bleed; // Hide transparent padding at the base of the portrait.
     sprite.tint = actor.speaking ? 0xffffff : 0xa8b2cc;
   }
 
