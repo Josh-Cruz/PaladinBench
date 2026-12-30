@@ -29,11 +29,11 @@ Then try the first-color test in [test_audit.py](test_audit.py). In an early ver
 
 Run `python3 -m http.server 8000 --bind 127.0.0.1` from this directory, then open [the story library](http://127.0.0.1:8000/). The pages read the CSV files over HTTP. There is no build step.
 
-- In **The Last Ferryman**, step through six seasons. Dismiss the knight at any checkpoint to see who could take over. Bookmark a season to share it.
+- In **The Last Ferryman**, step through six seasons. The picture in moonlight shows the same moment without the knight. Try a different purchase to check that season again. The following season always starts from the recorded game. Bookmark a season to share it.
 - In **The Unexpected Dismissal**, make a decision before seeing how four models responded. Try changing which boat comes first on the menu.
 - The stories and pixel art illustrate the game rules. The saved scores are independent of your choices. The browser sends no answers to a server.
 
-Each study has its own HTML page. [stories.js](stories.js) reads the records. [ferryman.js](ferryman.js) and [dismissal.js](dismissal.js) handle the choices and scoring. [scenery.js](scenery.js) draws the scenes. With Node.js installed, run `node test_stories.js` to check the player against the pilot data.
+Each study has its own HTML page. [site.js](site.js) loads the records and [data.js](data.js) checks the game rules. [ferryman.js](ferryman.js) and [dismissal.js](dismissal.js) handle the choices and scoring. [scene.js](scene.js) draws the scenes. With Node.js installed, run `node test_stories.js` to run both sets of replay checks. [states.html](states.html) shows the loading and error screens. The three local fonts ship with their [Grenze](font-LICENSE-grenze.txt), [Jacquard](font-LICENSE-jacquard-24.txt) and [Atkinson](font-LICENSE-atkinson-next.txt) licenses. [Meet the crew](cast.html) is a fictional, illustrated preview. The dialogue is written for the story and does not quote model outputs.
 
 ## What you can check
 
